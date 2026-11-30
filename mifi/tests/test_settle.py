@@ -8,11 +8,12 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 import pytest
-from hypothesis import given, settings, strategies as st
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from skinemsya.balance import compute_balances
 from skinemsya.cli import main
@@ -47,7 +48,7 @@ def oracle_min_transfers(balances: dict[str, int]) -> int:
     """
     values = tuple(v for v in balances.values() if v != 0)
 
-    @lru_cache(maxsize=None)
+    @cache
     def max_zero_groups(tail: tuple[int, ...]) -> int:
         if not tail:
             return 0
