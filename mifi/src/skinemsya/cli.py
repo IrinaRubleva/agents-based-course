@@ -7,6 +7,7 @@
     skinemsya expense add --payer Боря --amount 600 --for Боря,Гоша,Дима --desc "Баня"
     skinemsya expenses
     skinemsya balance
+    skinemsya --file examples/karelia.json settle
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from pathlib import Path
 from .balance import compute_balances
 from .models import DomainError, Group
 from .money import format_rub, parse_rub
+from .settle import settle
 from .storage import DEFAULT_FILE, load_group, save_group
 
 
@@ -78,6 +80,17 @@ def _cmd_balance(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_settle(args: argparse.Namespace) -> int:
+    group = load_group(args.file)
+    transfers = settle(compute_balances(group))
+    if not transfers:
+        print("Все в расчёте, переводов не нужно.")
+        return 0
+    for t in transfers:
+        print(f"{t.from_person} -> {t.to_person}: {format_rub(t.amount)}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="skinemsya", description="Делим общие траты без боли.")
     parser.add_argument(
@@ -112,6 +125,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_balance = sub.add_parser("balance", help="кто кому сколько должен (балансы)")
     p_balance.set_defaults(func=_cmd_balance)
+
+    p_settle = sub.add_parser("settle", help="план переводов: кто кому сколько должен")
+    p_settle.set_defaults(func=_cmd_settle)
 
     return parser
 
