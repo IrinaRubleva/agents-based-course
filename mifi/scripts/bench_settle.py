@@ -55,7 +55,11 @@ def uniform_split_balances(n: int, rng: random.Random) -> dict[str, int]:
 
 
 def greedy_count(balances: dict[str, int]) -> int:
-    """Жадный: максимальный должник -> максимальный кредитор, пока не рассчитались."""
+    """Жадный: максимальный должник -> максимальный кредитор, пока не рассчитались.
+
+    После каждого списания списки пересортировываются: значение максимума
+    уменьшилось и могло перестать быть последним (ревью поймало этот баг).
+    """
     credit = sorted((v, p) for p, v in balances.items() if v > 0)
     debit = sorted((-v, p) for p, v in balances.items() if v < 0)
     transfers = 0
@@ -68,10 +72,12 @@ def greedy_count(balances: dict[str, int]) -> int:
             debit.pop()
         elif c > d:
             credit[-1] = (c - d, cp)
+            credit.sort()
             debit.pop()
         else:
             credit.pop()
             debit[-1] = (d - c, dp)
+            debit.sort()
     return transfers
 
 
