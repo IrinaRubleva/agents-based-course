@@ -202,12 +202,13 @@ def test_cli_settle_karelia_plan(capsys):
     lines = [line for line in capsys.readouterr().out.splitlines() if line.strip()]
     assert len(lines) == 4
 
-    # каждая строка: "<from> -> <to>: <amount>"; применяем план к балансам группы
+    # каждая строка: "<from> -> <to>: <amount>"; применяем план к балансам группы:
+    # должник уменьшает свой долг (+=), кредитор уменьшает, что ему должны (-=)
     balances = compute_balances(load_group(KARELIA))
     for line in lines:
         left, amount_text = line.rsplit(": ", 1)
         frm, to = (part.strip() for part in left.split("->"))
         amount = parse_rub(amount_text.replace(" ", ""))
-        balances[frm] -= amount
-        balances[to] += amount
+        balances[frm] += amount
+        balances[to] -= amount
     assert set(balances.values()) == {0}
